@@ -1,0 +1,860 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#00102e">
+<title>USDT TRC20 Transaction Processing</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #00102e;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: 680px;
+    margin: auto;
+    padding: 25px 25px 45px;
+}
+
+.help {
+    text-align: right;
+    color: #ffdc63;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 100px;
+}
+
+.status-area {
+    text-align: center;
+    margin-bottom: 70px;
+}
+
+.globe-wrapper {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.globe-outer {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: #075a35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 10px rgba(20,160,73,.12);
+}
+
+.globe-inner {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: #087c39;
+    border: 7px solid #22c64b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.globe {
+    width: 65px;
+    height: 65px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    position: relative;
+    animation: spin 2s linear infinite;
+}
+
+.globe:before {
+    content: "";
+    position: absolute;
+    width: 25px;
+    height: 59px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    left: 17px;
+    top: 0;
+}
+
+.globe:after {
+    content: "";
+    position: absolute;
+    width: 58px;
+    height: 22px;
+    border-top: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    top: 19px;
+    left: 0;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.star {
+    position: absolute;
+    color: #ffd21c;
+    font-size: 25px;
+}
+
+.star.one { top: -10px; left: -10px; }
+.star.two { top: 10px; right: -15px; font-size: 18px; }
+.star.three { bottom: 10px; left: -18px; font-size: 17px; }
+.star.four { bottom: -18px; right: -20px; }
+
+h1 {
+    font-size: 39px;
+    margin-bottom: 25px;
+}
+
+.subtitle {
+    color: #9ca9bf;
+    font-size: 18px;
+    line-height: 1.5;
+    max-width: 550px;
+    margin: auto;
+}
+
+.demo-label {
+    display: inline-block;
+    color: #ffdc63;
+    background: rgba(255,220,99,.10);
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-top: 16px;
+}
+
+.receipt {
+    background: #111e38;
+    border-radius: 22px;
+    padding: 32px 25px 28px;
+    margin-bottom: 90px;
+}
+
+.amount {
+    text-align: center;
+    font-size: 35px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.coin {
+    text-align: center;
+    color: #a5b0c2;
+    font-size: 16px;
+    margin-bottom: 30px;
+}
+
+.tether-logo {
+    display: inline-flex;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: #26a17b;
+    color: white;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    margin-right: 7px;
+}
+
+.recipient {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.network {
+    text-align: center;
+    color: #9ba8bd;
+    font-size: 17px;
+    margin-bottom: 30px;
+}
+
+.network span {
+    color: #26a17b;
+    font-weight: bold;
+}
+
+.date {
+    text-align: center;
+    color: #8794aa;
+    font-size: 14px;
+    margin-bottom: 35px;
+}
+
+.timeline {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin: 0 10px 40px;
+}
+
+.timeline:before {
+    content: "";
+    position: absolute;
+    height: 5px;
+    background: #315174;
+    left: 12px;
+    right: 12px;
+    top: 18px;
+}
+
+.step {
+    text-align: center;
+    width: 33.33%;
+    position: relative;
+    z-index: 1;
+}
+
+.circle {
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+    background: #087d40;
+    border: 4px solid #36c76b;
+    margin: 0 auto 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.circle.pending {
+    background: #24344c;
+    border-color: #72849e;
+}
+
+.step p {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.details {
+    background: #0b172e;
+    border-radius: 13px;
+    padding: 20px 16px;
+    margin-bottom: 25px;
+}
+
+.detail-heading {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 22px;
+}
+
+.detail-row {
+    margin-bottom: 22px;
+}
+
+.detail-title {
+    color: #8998af;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.detail-value {
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    color: #fff;
+}
+
+.copy {
+    border: none;
+    background: #263b59;
+    color: #ffdc63;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-top: 8px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.notice {
+    background: #17372f;
+    border-radius: 12px;
+    padding: 17px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.notice-icon {
+    font-size: 30px;
+    color: #26a17b;
+}
+
+.notice strong {
+    display: block;
+    margin-bottom: 7px;
+}
+
+.notice p {
+    color: #c6d9d1;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.buttons {
+    display: flex;
+    gap: 15px;
+}
+
+.buttons button {
+    flex: 1;
+    padding: 22px 10px;
+    border: none;
+    border-radius: 15px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.share {
+    background: #19263d;
+    color: #ffdc63;
+}
+
+.done {
+    background: #ffda62;
+    color: #111;
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+/* PAYMENT MODAL */
+
+.payment-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #07101e;
+    padding: 15px;
+    overflow-y: auto;
+    align-items: center;
+    justify-content: center;
+}
+
+.payment-overlay.active {
+    display: flex;
+}
+
+.payment-modal {
+    width: 100%;
+    max-width: 650px;
+    min-height: 90vh;
+    background: #101f30;
+    border: 1px solid #34485c;
+    border-radius: 25px;
+    padding: 30px;
+    position: relative;
+}
+
+.modal-close {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: 1px solid #34485c;
+    background: #1b2d40;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.payment-modal h2 {
+    font-family: Georgia, serif;
+    font-weight: normal;
+    font-size: 27px;
+    margin: 15px 0 25px;
+    padding-right: 35px;
+}
+
+.modal-description {
+    color: #a7b4c5;
+    line-height: 1.7;
+    margin-bottom: 30px;
+    font-size: 16px;
+}
+
+.payment-notice {
+    background: #17372f;
+    border: 1px solid #367b64;
+    border-radius: 20px;
+    padding: 22px;
+    color: #c6e8db;
+    line-height: 1.8;
+    margin-bottom: 35px;
+    font-size: 15px;
+}
+
+.payment-label {
+    color: #9baaba;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.address-box {
+    background: #071421;
+    border: 1px solid #263c50;
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow-wrap: anywhere;
+}
+
+.address-box span {
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
+.address-box button {
+    background: #1b3047;
+    color: white;
+    border: 1px solid #40546a;
+    padding: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.qr-container {
+    background: white;
+    width: 260px;
+    height: 260px;
+    padding: 12px;
+    border-radius: 20px;
+    margin: 40px auto 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.qr-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.qr-error {
+    color: #111;
+    text-align: center;
+    font-size: 13px;
+    display: none;
+}
+
+.modal-action {
+    width: 100%;
+    padding: 20px 10px;
+    background: #17372f;
+    border: 1px solid #367b64;
+    border-radius: 17px;
+    color: white;
+    font-size: 15px;
+    margin-bottom: 15px;
+    cursor: pointer;
+}
+
+@media(max-width:480px) {
+    .container {
+        padding: 25px 20px 40px;
+    }
+
+    .help {
+        margin-bottom: 90px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    .subtitle {
+        font-size: 17px;
+    }
+
+    .receipt {
+        padding: 28px 17px;
+    }
+
+    .step p {
+        font-size: 11px;
+    }
+
+    .payment-overlay {
+        padding: 8px;
+    }
+
+    .payment-modal {
+        min-height: 95vh;
+        padding: 25px 18px;
+    }
+
+    .payment-modal h2 {
+        font-size: 25px;
+    }
+
+    .qr-container {
+        width: 245px;
+        height: 245px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="help">USDT TRC20 TRANSACTION DETAILS</div>
+
+    <section class="status-area">
+
+        <div class="globe-wrapper">
+            <div class="star one">✦</div>
+            <div class="star two">✦</div>
+            <div class="star three">✦</div>
+            <div class="star four">✦</div>
+
+            <div class="globe-outer">
+                <div class="globe-inner">
+                    <div class="globe"></div>
+                </div>
+            </div>
+        </div>
+
+        <h1>Processing...</h1>
+
+        <p class="subtitle">
+            This transaction is awaiting independent
+            verification on the TRON blockchain.
+            No successful transfer is implied by this display.
+        </p>
+
+        <div class="demo-label">
+            STATUS: AWAITING VERIFICATION
+        </div>
+
+    </section>
+
+    <section class="receipt">
+
+        <div class="amount">USDT</div>
+
+        <div class="coin">
+            <span class="tether-logo">₮</span>
+            Tether USD
+        </div>
+
+        <div class="recipient">USDT Transaction</div>
+
+        <div class="network">
+            <span>●</span> TRON NETWORK (TRC20)
+        </div>
+
+        <div class="date" id="date">
+            Transaction details
+        </div>
+
+        <div class="timeline">
+
+            <div class="step">
+                <div class="circle">✓</div>
+                <p>Details<br>entered</p>
+            </div>
+
+            <div class="step">
+                <div class="circle pending">◷</div>
+                <p>Verification<br>pending</p>
+            </div>
+
+            <div class="step">
+                <div class="circle pending">○</div>
+                <p>Blockchain<br>confirmation</p>
+            </div>
+
+        </div>
+
+        <div class="details">
+
+            <div class="detail-heading">
+                Transaction Details
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-title">Sender Address</div>
+                <div class="detail-value" id="sender">
+                    TXFBqBbqJommqZf7BV8NNYzePh97UmJodJ
+                </div>
+                <button class="copy" onclick="copyText('sender')">
+                    Copy Address
+                </button>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-title">Receiver Address</div>
+                <div class="detail-value" id="receiver">
+                    TQKLG5mJZWRKgZSTs2gsgwcxBbKLrMC3Fk
+                </div>
+                <button class="copy" onclick="copyText('receiver')">
+                    Copy Address
+                </button>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-title">Transaction Hash</div>
+                <div class="detail-value" id="txid">
+                    Not supplied - awaiting verification
+                </div>
+                <button class="copy" onclick="copyText('txid')">
+                    Copy Hash
+                </button>
+            </div>
+
+        </div>
+
+        <div class="notice">
+            <div class="notice-icon">₮</div>
+            <div>
+                <strong>TRC20 Network Verification</strong>
+                <p>
+                    Verify the actual transaction hash,
+                    token contract, amount and recipient
+                    on TRONSCAN before treating the transfer
+                    as successful.
+                </p>
+            </div>
+        </div>
+
+    </section>
+
+    <div class="buttons">
+        <button class="share" onclick="openPaymentModal()">
+            ↗ VIEW PAYMENT ADDRESS
+        </button>
+
+        <button class="done" onclick="window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        })">
+            DONE
+        </button>
+    </div>
+
+</div>
+
+<!-- FULL SCREEN USDT TRC20 PAYMENT MODAL -->
+
+<div id="paymentModal" class="payment-overlay">
+
+    <div class="payment-modal">
+
+        <button class="modal-close"
+            onclick="closePaymentModal()">×</button>
+
+        <h2>USDT TRC20 Payment Details</h2>
+
+        <p class="modal-description">
+            Use the address below only when sending
+            USDT through the TRON (TRC20) network.
+        </p>
+
+        <div class="payment-notice">
+            <strong>Network warning</strong><br>
+            Select TRON (TRC20) in your wallet before
+            sending. Sending through another network
+            may result in loss of funds. Confirm the
+            recipient address independently.
+        </div>
+
+        <div class="payment-label">
+            USDT TRC20 ADDRESS
+        </div>
+
+        <div class="address-box">
+            <span id="paymentAddress">
+                TQKLG5mJZWRKgZSTs2gsgwcxBbKLrMC3Fk
+            </span>
+
+            <button onclick="copyPaymentAddress()">
+                Copy
+            </button>
+        </div>
+
+        <div class="qr-container">
+            <img id="paymentQR"
+                alt="TRON payment address QR code">
+
+            <div class="qr-error" id="qrError">
+                QR code unavailable. Please copy
+                the address manually.
+            </div>
+        </div>
+
+        <button class="modal-action"
+            onclick="viewTronAddress()">
+            VIEW ADDRESS ON TRONSCAN
+        </button>
+
+        <button class="modal-action"
+            onclick="closePaymentModal()">
+            CLOSE
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* TRANSACTION DETAILS */
+
+const SENDER =
+    "TXFBqBbqJommqZf7BV8NNYzePh97UmJodJ";
+
+const RECEIVER =
+    "TQKLG5mJZWRKgZSTs2gsgwcxBbKLrMC3Fk";
+
+/* Payment QR uses the receiver address */
+const PAYMENT_ADDRESS = RECEIVER;
+
+/* DATE */
+
+document.getElementById("date").textContent =
+    new Date().toLocaleString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+/* COPY DETAILS */
+
+function copyValue(value) {
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(value)
+            .then(() => alert("Copied successfully!"))
+            .catch(() => fallbackCopy(value));
+    } else {
+        fallbackCopy(value);
+    }
+}
+
+function fallbackCopy(value) {
+    const field = document.createElement("textarea");
+    field.value = value;
+    document.body.appendChild(field);
+    field.select();
+
+    try {
+        document.execCommand("copy");
+        alert("Copied successfully!");
+    } catch (error) {
+        alert("Unable to copy. Please copy manually.");
+    }
+
+    field.remove();
+}
+
+function copyText(id) {
+    const value = document.getElementById(id).textContent.trim();
+    copyValue(value);
+}
+
+/* OPEN MODAL */
+
+function openPaymentModal() {
+    const modal = document.getElementById("paymentModal");
+    const qr = document.getElementById("paymentQR");
+    const error = document.getElementById("qrError");
+
+    error.style.display = "none";
+    qr.style.display = "block";
+
+    qr.src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=" +
+        encodeURIComponent(PAYMENT_ADDRESS);
+
+    modal.classList.add("active");
+    document.body.style.overflow = "hidden";
+}
+
+/* CLOSE MODAL */
+
+function closePaymentModal() {
+    document.getElementById("paymentModal")
+        .classList.remove("active");
+
+    document.body.style.overflow = "";
+}
+
+/* COPY PAYMENT ADDRESS */
+
+function copyPaymentAddress() {
+    copyValue(PAYMENT_ADDRESS);
+}
+
+/* TRONSCAN ADDRESS */
+
+function viewTronAddress() {
+    window.open(
+        "https://tronscan.org/#/address/" + PAYMENT_ADDRESS,
+        "_blank",
+        "noopener,noreferrer"
+    );
+}
+
+/* QR ERROR */
+
+document.getElementById("paymentQR")
+    .addEventListener("error", function() {
+        this.style.display = "none";
+        document.getElementById("qrError")
+            .style.display = "block";
+    });
+
+/* ESCAPE KEY */
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closePaymentModal();
+    }
+});
+
+</script>
+
+</body>
+</html>
